@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ monarch.name }}, {{ monarch.title }} — Jebetopia{% endblock %}
+
+{% block content %}
+<div class="back-link">
+    <a href="{{ url_for('history') }}">&larr; Back to Royal Chronicles</a>
+</div>
+
+<section class="monarch-detail">
+    <div class="monarch-detail-header">
+        <div class="monarch-detail-emblem">
+            {% if monarch.quest_crowned %}&#9775;{% else %}&#9812;{% endif %}
+        </div>
+        <p class="monarch-number">{{ monarch.number }}</p>
+        <h2 class="monarch-detail-name">{{ monarch.name }}</h2>
+        <p class="monarch-detail-title">{{ monarch.title }}</p>
+        {% if monarch.quest_crowned %}
+        <p class="quest-badge-large">&#9775; Quest-Crowned Monarch</p>
+        {% endif %}
+        <div class="monarch-detail-meta">
+            <span class="meta-pill">{{ monarch.reign }}</span>
+            <span class="meta-pill">{{ monarch.era }}</span>
+        </div>
+        <p class="monarch-detail-consort">Consort: <em>{{ monarch.consort }}</em></p>
+    </div>
+
+    <div class="divider"><span>&#9830;</span></div>
+
+    <div class="monarch-detail-body">
+        <h3>Chronicle Entry</h3>
+        <p class="chronicle-text">{{ monarch.description }}</p>
+    </div>
+
+    <div class="divider"><span>&#9830;</span></div>
+
+    <div class="monarch-detail-achievements">
+        <h3>Key Events &amp; Legacy</h3>
+        <ul class="achievements-list">
+            {% for a in monarch.achievements %}
+            <li><span class="achievement-bullet">&#9670;</span> {{ a }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+{% if interregnum %}
+<div class="interregnum-block">
+    <div class="interregnum-header">
+        <span class="interregnum-icon">&#8987;</span>
+        <h4 class="interregnum-title">{{ interregnum.number }}</h4>
+        <span class="interregnum-duration">{{ interregnum.duration }}</span>
+    </div>
+    <p class="interregnum-desc">{{ interregnum.description }}</p>
+</div>
+{% endif %}
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
+    <h3 class="section-title" style="font-size:1.1rem;">All Thirteen Monarchs</h3>
+    <div class="monarch-grid compact">
+        {% for m in monarchs %}
+        <a href="{{ url_for('monarch', monarch_id=m.id) }}"
+           class="monarch-card small {% if m.id == monarch.id %}current{% endif %}">
+            <p class="monarch-card-number">{{ m.number }}</p>
+            <h4 class="monarch-card-name">{{ m.name }}</h4>
+            <p class="monarch-card-title">{{ m.title }}</p>
+            {% if m.quest_crowned %}<p class="quest-mini">&#9775; Quest-Crowned</p>{% endif %}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

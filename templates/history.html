@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Royal Chronicles — Jebetopia{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2 class="page-title">The Royal Chronicles of Jebetopia</h2>
+    <p class="page-subtitle">A Complete History — From the Founding Era to the Present Realm</p>
+    <p class="page-intro">
+        These chronicles represent the full recorded history of the Kingdom of Jebetopia, from the founding
+        acts of Adam and Eve — Jebediah the First and Sophia the First — through to the present reign of Ali,
+        Jebediah the Thirteenth. Compiled from the archives of the High Council, the records of the royal
+        scribes, and the testimonies of court historians across the ages.
+    </p>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+{# ---- Part One: Foundations ---- #}
+<section class="section">
+    <h2 class="section-title">Part One: The Foundations of the Kingdom</h2>
+
+    <div class="foundation-block">
+        <h3 class="foundation-title">{{ foundation.faith.title }}</h3>
+        <p class="foundation-body">{{ foundation.faith.body }}</p>
+        <blockquote class="foundation-proverb">{{ foundation.faith.proverb }}</blockquote>
+    </div>
+
+    <div class="foundation-block">
+        <h3 class="foundation-title">{{ foundation.constitution.title }}</h3>
+        <p class="foundation-body">{{ foundation.constitution.body }}</p>
+        <div class="articles-list">
+            {% for title, text in foundation.constitution.articles %}
+            <div class="article-item">
+                <h4 class="article-title">{{ title }}</h4>
+                <p class="article-text">{{ text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="foundation-block">
+        <h3 class="foundation-title">{{ foundation.quest.title }}</h3>
+        <p class="foundation-body">{{ foundation.quest.body }}</p>
+        <p class="quest-invoked">The Quest has been invoked <strong>seven times</strong> in Jebetopian history.</p>
+    </div>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+{# ---- Ages of Jebetopia ---- #}
+<section class="section">
+    <h2 class="section-title">The Ages of Jebetopia</h2>
+    <div class="eras-list">
+        {% for era in eras %}
+        <div class="era-block">
+            <div class="era-header">
+                <h3 class="era-name">{{ era.name }}</h3>
+                <span class="era-years">{{ era.years }}</span>
+            </div>
+            <p class="era-description">{{ era.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+{# ---- The Monarchs ---- #}
+<section class="section">
+    <h2 class="section-title">Part Two &amp; Three: The Thirteen Monarchs</h2>
+    <p class="section-intro">The complete chronicle of every person who has borne the name of Jebediah.</p>
+
+    {% for m in monarchs %}
+    <div class="monarch-full" id="{{ m.id }}">
+        <div class="monarch-full-header">
+            <div class="monarch-full-emblem">
+                {% if m.quest_crowned %}&#9775;{% else %}&#9812;{% endif %}
+            </div>
+            <div class="monarch-full-titles">
+                <p class="monarch-number-label">{{ m.number }}</p>
+                <h3 class="monarch-full-name">{{ m.name }} &mdash; {{ m.title }}</h3>
+                {% if m.quest_crowned %}
+                <span class="quest-badge">&#9775; Quest-Crowned</span>
+                {% endif %}
+                <p class="monarch-full-meta">
+                    <span class="meta-tag">{{ m.reign }}</span>
+                    <span class="meta-tag">{{ m.era }}</span>
+                    <span class="meta-tag">Consort: {{ m.consort }}</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="monarch-full-body">
+            <div class="monarch-full-desc">
+                <p>{{ m.description }}</p>
+            </div>
+            <div class="monarch-full-achievements">
+                <h4>Key Events &amp; Legacy</h4>
+                <ul>
+                    {% for a in m.achievements %}
+                    <li>{{ a }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <a href="{{ url_for('monarch', monarch_id=m.id) }}" class="btn btn-outline btn-sm">Full Entry &rarr;</a>
+    </div>
+
+    {# Show interregnum after this monarch if one exists #}
+    {% if m.id in interregnums %}
+    {% set ir = interregnums[m.id] %}
+    <div class="interregnum-block">
+        <div class="interregnum-header">
+            <span class="interregnum-icon">&#8987;</span>
+            <h4 class="interregnum-title">{{ ir.number }}</h4>
+            <span class="interregnum-duration">{{ ir.duration }}</span>
+        </div>
+        <p class="interregnum-desc">{{ ir.description }}</p>
+    </div>
+    {% else %}
+    {% if not loop.last %}
+    <div class="monarch-divider">&#9830;</div>
+    {% endif %}
+    {% endif %}
+    {% endfor %}
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section" style="text-align:center; padding: 2rem 0;">
+    <p class="chronicle-end-note">
+        <em>Here the chronicle ends, for now.</em><br>
+        <em>The reign of Jebediah the Thirteenth is ongoing, and shall write itself in time.</em>
+    </p>
+    <p class="chronicle-end-attribution">&mdash; Compiled and ordered by the High Council of Jebetopia, Archives of the Royal Scribes</p>
+</section>
+{% endblock %}

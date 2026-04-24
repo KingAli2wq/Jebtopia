@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Home — The Kingdom of Jebetopia{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-emblem">&#9812;</div>
+    <h2 class="hero-title">Welcome to the Kingdom of Jebetopia</h2>
+    <p class="hero-quote">
+        <em>"From the valleys of the Jebe to the shores of the Southern Sea, one kingdom, one flame."</em>
+    </p>
+    <p class="hero-body">
+        Jebetopia is an ancient kingdom founded by Adam and Eve — Jebediah the First and Sophia the First —
+        in the lands now known as Canada. From a single conquered territory, it grew into an empire spanning Asia,
+        Africa, Russia, and all of Europe, before the Great War reduced it once more to a northern kingdom.
+        Through thirteen monarchs, seven interregnums, and a constitution that has never once been amended,
+        it endures. Today it stands under the living reign of Ali, Jebediah the Thirteenth.
+    </p>
+    <div class="hero-actions">
+        <a href="{{ url_for('history') }}" class="btn btn-primary">Read the Chronicles</a>
+        <a href="{{ url_for('signup') }}" class="btn btn-outline">Become a Citizen</a>
+    </div>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
+    <h2 class="section-title">The Jebetian Monarchs</h2>
+    <p class="section-intro">
+        Thirteen rulers have sat upon the Throne of the Jebe. Each left their mark upon the kingdom —
+        some in gold, some in blood, some in silence.
+    </p>
+    <div class="monarch-grid">
+        {% for m in monarchs %}
+        <a href="{{ url_for('monarch', monarch_id=m.id) }}" class="monarch-card">
+            <div class="monarch-card-emblem">&#9812;</div>
+            <h3 class="monarch-card-name">{{ m.name }}</h3>
+            <p class="monarch-card-title">{{ m.title }}</p>
+            <p class="monarch-card-reign">{{ m.reign }}</p>
+            <p class="monarch-card-era">{{ m.era }}</p>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section info-blocks">
+    <div class="info-block">
+        <div class="info-icon">&#9654;</div>
+        <h3>Royal Chronicles</h3>
+        <p>The complete recorded history of Jebetopia, from its founding to the present day. Compiled from archives, royal records, and court testimonies.</p>
+        <a href="{{ url_for('history') }}" class="link-more">Read History &rarr;</a>
+    </div>
+    <div class="info-block">
+        <div class="info-icon">&#9654;</div>
+        <h3>Geography of Jebetopia</h3>
+        <p>How the kingdom's territory evolved from a northern core into a global empire, then contracted after the Great War into the present realm centered on Canada.</p>
+        <a href="{{ url_for('geography') }}" class="link-more">Explore Geography &rarr;</a>
+    </div>
+    <div class="info-block">
+        <div class="info-icon">&#9654;</div>
+        <h3>Become a Citizen</h3>
+        <p>Register as a citizen of Jebetopia, take the Citizen's Pledge, and receive your official Jebetopian Citizen Number.</p>
+        <a href="{{ url_for('signup') }}" class="link-more">Register Now &rarr;</a>
+    </div>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section royal-facts">
+    <h2 class="section-title">Kingdom at a Glance</h2>
+    <div class="facts-grid">
+        <div class="fact">
+            <span class="fact-value">13</span>
+            <span class="fact-label">Monarchs in History</span>
+        </div>
+        <div class="fact">
+            <span class="fact-value">7</span>
+            <span class="fact-label">Interregnums</span>
+        </div>
+        <div class="fact">
+            <span class="fact-value">5</span>
+            <span class="fact-label">Quest-Crowned Kings</span>
+        </div>
+        <div class="fact">
+            <span class="fact-value">90M+</span>
+            <span class="fact-label">Died in the Great War</span>
+        </div>
+        <div class="fact">
+            <span class="fact-value">1,000</span>
+            <span class="fact-label">Years — Longest Interregnum</span>
+        </div>
+        <div class="fact">
+            <span class="fact-value">0</span>
+            <span class="fact-label">Constitutional Amendments</span>
+        </div>
+    </div>
+</section>
+{% endblock %}

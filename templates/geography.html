@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Geography of Jebetopia{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2 class="page-title">The Geography of Jebetopia</h2>
+    <p class="page-subtitle">How the Realm Expanded, Fractured, and Endures Today</p>
+    <p class="page-intro">
+        The territory of Jebetopia has transformed dramatically since its founding. From its northern origins
+        centered on Marion M. Graham Collegiate, it grew into a multi-continental empire and later contracted
+        back into a kingdom centered on Canada after the Great War.
+    </p>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
+    <h2 class="section-title">Key Geographic Features</h2>
+    <div class="geo-features">
+        <div class="geo-feature">
+            <h3>&#9652; The Coldstone Mountains</h3>
+            <p>The northern boundary of the original kingdom. Impassable for most of Jebetopia's history, they
+            served as a natural barrier against the Orak Clans. Churchill's northern campaigns took place in
+            the foothills below these peaks. The Wall of Churchill runs along their southern face.</p>
+        </div>
+        <div class="geo-feature">
+            <h3>&#9660; The Amber Flats</h3>
+            <p>The southern plains beyond the original valley. Initially arid and sparsely populated, they
+            were transformed by Abustein's Great Southern Canal into fertile agricultural land. Today the
+            Amber Flats feed much of Jebetopia's population.</p>
+        </div>
+        <div class="geo-feature">
+            <h3>&#9658; The Jebe River</h3>
+            <p>The kingdom's lifeblood, running north to south through the heart of Jebetopia. Jebeton
+            sits at its widest crossing. The River Road follows its course. The Great Southern Canal
+            branches from its southern reaches to irrigate the Amber Flats.</p>
+        </div>
+        <div class="geo-feature">
+            <h3>&#9668; The Southern Harbor</h3>
+            <p>Opened by Augustus of Olympus, the Southern Harbor gave Jebetopia its first maritime access.
+            It connected the kingdom to distant trade networks and remains the busiest port in the realm,
+            handling goods from a dozen foreign nations.</p>
+        </div>
+        <div class="geo-feature">
+            <h3>&#9830; Jebeton</h3>
+            <p>The capital city, founded by Adam in Year 1 at the midpoint of the Jebe River Valley. It has
+            grown from a fortified settlement to a metropolis of 250,000 people. It houses the Royal Palace,
+            the Grand Library, the Royal Institute of Medicine, the High Council, and the People's Council.</p>
+        </div>
+        <div class="geo-feature">
+            <h3>&#9830; The Six Provinces</h3>
+            <p>Established by Maria's administrative reforms, the six formal provinces replaced the old tribal
+            district system. Each province has its own governor appointed by the crown: the Valley Province,
+            the Northern Province, the Eastern Reaches, the Southern Province, the Coastal Province, and
+            the River Province.</p>
+        </div>
+    </div>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
+    <h2 class="section-title">Territorial History by Period</h2>
+
+    {% for period in periods %}
+    <div class="geo-period">
+        <div class="geo-period-header">
+            <h3 class="geo-period-name">{{ period.period }}</h3>
+            <div class="geo-period-stats">
+                <span class="geo-stat"><strong>Extent:</strong> {{ period.extent }}</span>
+                <span class="geo-stat"><strong>Capital:</strong> {{ period.capital }}</span>
+            </div>
+        </div>
+        <p class="geo-period-desc">{{ period.description }}</p>
+        <div class="geo-period-features">
+            <strong>Notable Features &amp; Changes:</strong>
+            <ul>
+                {% for f in period.features %}
+                <li>{{ f }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% if not loop.last %}
+    <div class="geo-arrow">&#9660;</div>
+    {% endif %}
+    {% endfor %}
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
+    <h2 class="section-title">Territorial Growth Summary</h2>
+    <div class="growth-table-wrapper">
+        <table class="growth-table">
+            <thead>
+                <tr>
+                    <th>Period</th>
+                    <th>Territory Status</th>
+                    <th>Direction</th>
+                    <th>Scale</th>
+                    <th>Key Event</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Founding Era (Jebediah I)</td>
+                    <td>Northern core territories</td>
+                    <td class="change-base">Founding</td>
+                    <td>Regional kingdom</td>
+                    <td>Marion M. Graham Collegiate established as eternal capital</td>
+                </tr>
+                <tr>
+                    <td>Age of Conquest (Jebediah III-IV)</td>
+                    <td>Asia and Africa (Middle East later lost)</td>
+                    <td class="change-up">Major expansion</td>
+                    <td>Multi-continental empire</td>
+                    <td>Shulgi and Nefertiti campaigns</td>
+                </tr>
+                <tr>
+                    <td>Augustus Era (Jebediah VI)</td>
+                    <td>Asia, Africa (minus Middle East), plus Russia</td>
+                    <td class="change-up">Strategic expansion</td>
+                    <td>Largest since Nefertiti era</td>
+                    <td>Russia brought under sovereignty</td>
+                </tr>
+                <tr>
+                    <td>Musta Era (Jebediah IX)</td>
+                    <td>Added Italy, France, most of Germany</td>
+                    <td class="change-up">Westward push</td>
+                    <td>Partial European foothold</td>
+                    <td>Advance halted after Musta's assassination</td>
+                </tr>
+                <tr>
+                    <td>Napoleonic Peak (Jebediah X)</td>
+                    <td>All of Europe + Asia + Africa (minus Middle East) + Russia</td>
+                    <td class="change-up">Maximum expansion</td>
+                    <td>Global empire peak</td>
+                    <td>European War completed full continental conquest</td>
+                </tr>
+                <tr>
+                    <td>Post-Great War to Present (Jebediah XII-XIII)</td>
+                    <td>North America, then reduced core centered on Canada</td>
+                    <td class="change-down">Major contraction</td>
+                    <td>Modern sovereign kingdom</td>
+                    <td>Peace settlement and imperial fragmentation</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

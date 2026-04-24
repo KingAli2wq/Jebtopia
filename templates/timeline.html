@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Timeline of Jebetopia{% endblock %}
+
+{% block content %}
+<section class="page-header timeline-header">
+    <h2 class="page-title">The Great Timeline of Jebetopia</h2>
+    <p class="page-subtitle">Thirteen Monarchs. Seven Interregnums. One Unbroken Chronicle.</p>
+    <p class="page-intro">
+        Follow the rise, fracture, and endurance of the kingdom from Adam and Eve to the living reign of Ali.
+        Use filters to focus on monarchs, interregnums, quests, wars, and eras of expansion.
+    </p>
+</section>
+
+<section class="timeline-controls" aria-label="Timeline filters">
+    <button class="timeline-filter active" type="button" data-filter="all">All Events</button>
+    <button class="timeline-filter" type="button" data-filter="monarch">Monarchs</button>
+    <button class="timeline-filter" type="button" data-filter="interregnum">Interregnums</button>
+    <button class="timeline-filter" type="button" data-filter="quest">Quest-Crowned</button>
+    <button class="timeline-filter" type="button" data-filter="expansion">Expansion</button>
+    <button class="timeline-filter" type="button" data-filter="war">War Eras</button>
+</section>
+
+<p class="timeline-count" id="timelineCount">Showing {{ events|length }} events</p>
+
+<section class="timeline" id="timeline">
+    {% for e in events %}
+    <article class="timeline-item" data-tags="{{ e.tags | join(' ') }}" data-type="{{ e.type }}">
+        <div class="timeline-node" aria-hidden="true"></div>
+        <div class="timeline-card">
+            <p class="timeline-order">Event {{ loop.index }}</p>
+            <h3 class="timeline-title">{{ e.label }}</h3>
+            <p class="timeline-period">{{ e.period }}</p>
+            <p class="timeline-summary">{{ e.summary }}</p>
+            <div class="timeline-tags">
+                {% for tag in e.tags %}
+                <span class="timeline-tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+
+<script>
+(function () {
+    const filters = Array.from(document.querySelectorAll('.timeline-filter'));
+    const items = Array.from(document.querySelectorAll('.timeline-item'));
+    const countEl = document.getElementById('timelineCount');
+
+    function applyFilter(filter) {
+        let visible = 0;
+
+        items.forEach((item) => {
+            const tags = item.dataset.tags.split(' ');
+            const isVisible = filter === 'all' || tags.includes(filter);
+            item.classList.toggle('hidden', !isVisible);
+            if (isVisible) {
+                visible += 1;
+            }
+        });
+
+        countEl.textContent = `Showing ${visible} event${visible === 1 ? '' : 's'}`;
+    }
+
+    filters.forEach((button) => {
+        button.addEventListener('click', () => {
+            filters.forEach((b) => b.classList.remove('active'));
+            button.classList.add('active');
+            applyFilter(button.dataset.filter);
+        });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('revealed');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.18 });
+
+    items.forEach((item) => observer.observe(item));
+})();
+</script>
+{% endblock %}

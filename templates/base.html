@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}The Kingdom of Jebetopia{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-crown">&#9812;</div>
+        <div class="header-text">
+            <h1 class="kingdom-title">The Kingdom of Jebetopia</h1>
+            <p class="kingdom-subtitle">Capital: Marion M. Graham Collegiate &mdash; Ruled by Jebediah XIII, Ali the Living King</p>
+        </div>
+        <div class="header-crown">&#9812;</div>
+    </header>
+
+    <nav class="main-nav">
+        <ul>
+            <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>Home</a></li>
+            <li><a href="{{ url_for('history') }}" {% if request.endpoint in ('history','monarch') %}class="active"{% endif %}>Royal Chronicles</a></li>
+            <li><a href="{{ url_for('timeline') }}" {% if request.endpoint == 'timeline' %}class="active"{% endif %}>Timeline</a></li>
+            <li><a href="{{ url_for('geography') }}" {% if request.endpoint == 'geography' %}class="active"{% endif %}>Geography</a></li>
+            <li><a href="{{ url_for('signup') }}" {% if request.endpoint == 'signup' %}class="active"{% endif %}>Become a Citizen</a></li>
+            <li><a href="{{ url_for('citizens') }}" {% if request.endpoint == 'citizens' %}class="active"{% endif %}>Citizens Roll</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <p class="footer-divider">&#9830; &nbsp; &#9830; &nbsp; &#9830;</p>
+        <p>The Royal Chronicles of Jebetopia &mdash; Compiled by order of His Majesty Ali, Jebediah the Thirteenth</p>
+        <p class="footer-small">All records verified by the High Council of Jebetopia &bull; Archives maintained since Year 1</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "name": "Connor",
+    "birthplace": "Saskatoon, Saskatchewan, Canada",
+    "occupation": "Student",
+    "email": "",
+    "registered": "2026-04-23 11:55",
+    "citizen_number": "JEB-00001"
+  },
+  {
+    "id": 2,
+    "name": "Liam Bryson Piche",
+    "birthplace": "Saskatoon, Saskatchewan, Canada",
+    "occupation": "Army General of Jebatopia",
+    "email": "",
+    "registered": "2026-04-23 12:18",
+    "citizen_number": "JEB-00002"
+  },
+  {
+    "id": 3,
+    "name": "Layla crone",
+    "birthplace": "Saskatoon, Saskatchewan, Canada",
+    "occupation": "Student",
+    "email": "",
+    "registered": "2026-04-23 12:18",
+    "citizen_number": "JEB-00003"
+  }
+]

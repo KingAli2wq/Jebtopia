@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Citizens Roll — Jebetopia{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2 class="page-title">The Citizens Roll of Jebetopia</h2>
+    <p class="page-subtitle">Official Registry — Royal Archives</p>
+    <p class="page-intro">
+        A record of all registered citizens of the Kingdom of Jebetopia, maintained by the Royal Archives
+        under the authority of His Majesty Ali, Jebediah the Thirteenth.
+        Total registered citizens: <strong>{{ citizens|length }}</strong>
+    </p>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
+    {% if citizens %}
+    <div class="citizens-table-wrapper">
+        <table class="citizens-table">
+            <thead>
+                <tr>
+                    <th>Citizen No.</th>
+                    <th>Full Name</th>
+                    <th>Place of Origin</th>
+                    <th>Occupation</th>
+                    <th>Registered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in citizens %}
+                <tr>
+                    <td class="citizen-number">{{ c.citizen_number }}</td>
+                    <td>{{ c.name }}</td>
+                    <td>{{ c.birthplace }}</td>
+                    <td>{{ c.occupation }}</td>
+                    <td>{{ c.registered }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">&#9812;</div>
+        <h3>No Citizens Registered Yet</h3>
+        <p>The Citizens Roll is empty. Be the first to register your allegiance to the Kingdom of Jebetopia.</p>
+        <a href="{{ url_for('signup') }}" class="btn btn-primary">Become the First Citizen</a>
+    </div>
+    {% endif %}
+</section>
+
+{% if citizens %}
+<div class="divider"><span>&#9830;</span></div>
+<section class="section" style="text-align:center;">
+    <a href="{{ url_for('signup') }}" class="btn btn-primary">Register as a Citizen &rarr;</a>
+</section>
+{% endif %}
+{% endblock %}
