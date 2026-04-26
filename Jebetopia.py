@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash
 import json
 import os
 from datetime import datetime
+import plotly.graph_objects as go
 
 app = Flask(__name__)
 app.secret_key = 'jebetopia_royal_chronicles_secret'
@@ -658,6 +659,184 @@ INTERREGNUMS = {
     },
 }
 
+BLOODLINE = [
+    {
+        'order': 1,
+        'number': 'Jebediah I',
+        'name': 'Adam',
+        'title': 'The Founder',
+        'succession_type': 'Founding Sovereign',
+        'predecessor': 'None (Kingdom founded)',
+        'heir_status': 'Gilgamesh designated and raised in the palace',
+        'line_note': 'Founded the royal line with Sophia I and established hereditary succession.',
+    },
+    {
+        'order': 2,
+        'number': 'Jebediah II',
+        'name': 'Gilgamesh',
+        'title': 'The Nationalist',
+        'succession_type': 'Designated Heir',
+        'predecessor': 'Adam',
+        'heir_status': 'No surviving heir',
+        'line_note': 'Died in a gunpowder accident, triggering the First Interregnum.',
+    },
+    {
+        'order': 3,
+        'number': 'Jebediah III',
+        'name': 'Shulgi of Uru',
+        'title': 'The Conqueror',
+        'succession_type': 'Quest-Crowned',
+        'predecessor': 'First Interregnum',
+        'heir_status': 'Daughter Nefertiti succeeded directly',
+        'line_note': 'First monarch chosen by the Feather, proving succession could pass beyond birth origin.',
+    },
+    {
+        'order': 4,
+        'number': 'Jebediah IV',
+        'name': 'Nefertiti',
+        'title': 'The Warrior Queen',
+        'succession_type': 'Hereditary Succession',
+        'predecessor': 'Shulgi of Uru',
+        'heir_status': 'No spouse and no children',
+        'line_note': 'Killed in battle and left no heir, causing the Second Interregnum.',
+    },
+    {
+        'order': 5,
+        'number': 'Jebediah V',
+        'name': 'Kang',
+        'title': 'The Defender',
+        'succession_type': 'Quest-Crowned',
+        'predecessor': 'Second Interregnum',
+        'heir_status': 'Only son died at age four',
+        'line_note': 'His line ended in childhood mortality and began the Thousand-Year Interregnum.',
+    },
+    {
+        'order': 6,
+        'number': 'Jebediah VI',
+        'name': 'Augustus of Chutopia',
+        'title': 'The Immigrant King',
+        'succession_type': 'Quest-Crowned',
+        'predecessor': 'Third Interregnum',
+        'heir_status': 'Son Trajan inherited',
+        'line_note': 'Reopened the direct bloodline through his son despite intense political opposition.',
+    },
+    {
+        'order': 7,
+        'number': 'Jebediah VII',
+        'name': 'Trajan',
+        'title': 'The Unremarkable',
+        'succession_type': 'Hereditary Succession',
+        'predecessor': 'Augustus of Chutopia',
+        'heir_status': 'Daughter predeceased him; no surviving heir',
+        'line_note': 'His branch ended quietly, beginning the Fourth Interregnum.',
+    },
+    {
+        'order': 8,
+        'number': 'Jebediah VIII',
+        'name': 'Khosrow',
+        'title': 'The Immortal Fool',
+        'succession_type': 'Quest-Crowned',
+        'predecessor': 'Fourth Interregnum',
+        'heir_status': 'Five children all deceased in the same week',
+        'line_note': 'All immediate descendants died, creating a total collapse of succession continuity.',
+    },
+    {
+        'order': 9,
+        'number': 'Jebediah IX',
+        'name': 'Musta',
+        'title': 'The Poisoned Advance',
+        'succession_type': 'Quest-Crowned',
+        'predecessor': 'Fifth Interregnum',
+        'heir_status': 'No spouse and no children',
+        'line_note': 'Assassination in the field ended his branch and triggered a seven-century vacancy.',
+    },
+    {
+        'order': 10,
+        'number': 'Jebediah X',
+        'name': 'Napoleon',
+        'title': 'The Youngest and The Greatest',
+        'succession_type': 'Quest-Crowned',
+        'predecessor': 'Sixth Interregnum',
+        'heir_status': 'Youngest surviving son succeeded',
+        'line_note': 'Restored long-term hereditary continuity after seven hundred years without a crown.',
+    },
+    {
+        'order': 11,
+        'number': 'Jebediah XI',
+        'name': 'The Industrialist King',
+        'title': 'Son of Napoleon',
+        'succession_type': 'Hereditary Succession',
+        'predecessor': 'Napoleon',
+        'heir_status': 'Two sons survived: Stalin (designated), Churchill (younger)',
+        'line_note': 'Succession crisis shifted from inheritance shortage to a contested heir.',
+    },
+    {
+        'order': 12,
+        'number': 'Jebediah XII',
+        'name': 'Churchill',
+        'title': 'The Fratricide King',
+        'succession_type': 'Crisis Succession',
+        'predecessor': 'Industrialist line (after Stalin was killed)',
+        'heir_status': 'No surviving heir',
+        'line_note': 'A fratricide accession preserved the crown but ended his own line.',
+    },
+    {
+        'order': 13,
+        'number': 'Jebediah XIII',
+        'name': 'Ali',
+        'title': 'The Living King',
+        'succession_type': 'Quest-Crowned',
+        'predecessor': 'Seventh Interregnum',
+        'heir_status': 'No heir recorded yet',
+        'line_note': 'Current monarch; his succession chapter remains open.',
+    },
+]
+
+SUCCESSION_BREAKS = [
+    {
+        'interregnum': 'First Interregnum',
+        'after': 'Jebediah II — Gilgamesh',
+        'cause': 'No heir after accidental death',
+        'resolution': 'Shulgi of Uru completed the first successful Quest',
+    },
+    {
+        'interregnum': 'Second Interregnum',
+        'after': 'Jebediah IV — Nefertiti',
+        'cause': 'Killed in battle with no spouse or children',
+        'resolution': 'Kang completed the Quest and restored the crown',
+    },
+    {
+        'interregnum': 'Third Interregnum',
+        'after': 'Jebediah V — Kang',
+        'cause': 'Only son died in childhood',
+        'resolution': 'Augustus completed the Quest after one thousand years',
+    },
+    {
+        'interregnum': 'Fourth Interregnum',
+        'after': 'Jebediah VII — Trajan',
+        'cause': 'Daughter predeceased him; no surviving heir',
+        'resolution': 'Khosrow was crowned through the Quest',
+    },
+    {
+        'interregnum': 'Fifth Interregnum',
+        'after': 'Jebediah VIII — Khosrow',
+        'cause': 'Khosrow and all five children died in a single week',
+        'resolution': 'Musta ended the Long Quiet via Quest succession',
+    },
+    {
+        'interregnum': 'Sixth Interregnum',
+        'after': 'Jebediah IX — Musta',
+        'cause': 'No spouse and no children at death',
+        'resolution': 'Napoleon completed the Quest at age fourteen',
+    },
+    {
+        'interregnum': 'Seventh Interregnum',
+        'after': 'Jebediah XII — Churchill',
+        'cause': 'No surviving heir after the Great War era',
+        'resolution': 'Ali completed the final proclaimed Quest',
+    },
+]
+
 GEOGRAPHY = [
     {
         'period': 'The Founding Era — Adam (Jebediah I)',
@@ -1094,6 +1273,315 @@ TIMELINE_EVENTS = [
 ]
 
 
+def build_world_map_figure():
+    era_data = {
+        'founding': {
+            'label': 'Founding Core',
+            'subtitle': 'Adam (Jebediah I) founds the kingdom — First Constitution written, never amended',
+            'color': 'rgba(201,168,76,0.55)',
+            'line': '#c9a84c',
+            'plates': [
+                {
+                    'name': 'Founding Corelands — Western Canada',
+                    'tip': (
+                        'The original clan territories unified by Adam (Jebediah I). '
+                        'Marion M. Graham Collegiate was conquered and declared the eternal capital. '
+                        'The First Constitution — never amended across 13 reigns — was written here with Sophia I (Eve).'
+                    ),
+                    'lon': [-132, -118, -104, -98, -107, -124, -132],
+                    'lat': [49, 56, 58, 52, 47, 45, 49],
+                },
+            ],
+            'cities': [
+                {'name': 'Marion M. Graham Collegiate (Eternal Capital)', 'lon': -110.0, 'lat': 52.0},
+            ],
+        },
+        'peak': {
+            'label': 'Imperial Peak',
+            'subtitle': "Napoleon's European War completes the world's largest empire — 5 million soldiers die",
+            'color': 'rgba(217,188,103,0.42)',
+            'line': '#d9bc67',
+            'plates': [
+                {
+                    'name': 'Crown Homeland — North America',
+                    'tip': (
+                        'The founding territory: political, constitutional, and spiritual heart of the empire '
+                        'throughout every expansion. Marion M. Graham Collegiate remained eternal capital '
+                        'even when the empire spanned continents.'
+                    ),
+                    'lon': [-145, -126, -105, -84, -62, -64, -95, -122, -145],
+                    'lat': [70, 74, 72, 65, 55, 44, 40, 48, 70],
+                },
+                {
+                    'name': 'European Front — Napoleon (Jebediah X)',
+                    'tip': (
+                        'Conquered in the five-year European War by Napoleon (Jebediah X), crowned at 14. '
+                        'The British Isles fell. Every European nation fell. '
+                        'Over 5 million soldiers died. Napoleon called this "the price of permanence." '
+                        'Later surrendered under the Peace of the Divided World.'
+                    ),
+                    'lon': [-11, 6, 24, 34, 31, 11, -3, -11],
+                    'lat': [37, 45, 54, 63, 40, 35, 36, 37],
+                },
+                {
+                    'name': 'Asian Theater — Shulgi (Jebediah III)',
+                    'tip': (
+                        'Conquered over two decades by Shulgi of Uru (Jebediah III), the first quest-crowned king. '
+                        'The Shulgian military reforms — professional officer class, new logistics — '
+                        'remained the army\'s foundation for centuries. '
+                        'Note: The Middle East was later seized by Chutopia during the Second Interregnum.'
+                    ),
+                    'lon': [28, 52, 86, 115, 139, 128, 92, 60, 34, 28],
+                    'lat': [36, 45, 55, 58, 48, 26, 8, 10, 24, 36],
+                },
+                {
+                    'name': 'Russian Territories — Augustus (Jebediah VI)',
+                    'tip': (
+                        'Conquered by Augustus of Chutopia (Jebediah VI) after the Thousand-Year Third Interregnum. '
+                        'Augustus was the first Chood ever crowned — born in the rival nation Chutopia, '
+                        'he emigrated and proved a Chood could serve Jebetopia as fully as anyone born within its borders. '
+                        'He was assassinated at 50 by a nationalist who could not accept this truth.'
+                    ),
+                    'lon': [32, 54, 86, 118, 146, 154, 124, 96, 68, 42, 32],
+                    'lat': [50, 60, 69, 71, 66, 56, 50, 48, 46, 47, 50],
+                },
+                {
+                    'name': 'African Theater — Nefertiti (Jebediah IV)',
+                    'tip': (
+                        'Conquered by Nefertiti (Jebediah IV), crowned at age 17. '
+                        'She personally fought alongside her armies in every major engagement — '
+                        'her soldiers fought harder for knowing it. '
+                        'At her peak, the empire spanned two continents. No monarch matched this for centuries. '
+                        'She died in battle in her mid-twenties with no heir.'
+                    ),
+                    'lon': [-17, 10, 33, 45, 30, 12, -5, -17],
+                    'lat': [34, 37, 31, 10, -18, -35, -28, 34],
+                },
+            ],
+            'cities': [
+                {'name': 'Marion M. Graham Collegiate', 'lon': -110.0, 'lat': 52.0},
+                {'name': 'Imperial Western HQ', 'lon': 2.3, 'lat': 48.9},
+                {'name': 'Shulgian Eastern Command', 'lon': 77.2, 'lat': 28.6},
+                {'name': 'Augustan Russian Command', 'lon': 37.6, 'lat': 55.7},
+                {'name': 'Nefertitian Southern Command', 'lon': 17.0, 'lat': -1.0},
+                {'name': 'Pacific Outpost', 'lon': 131.0, 'lat': 32.0},
+            ],
+        },
+        'present': {
+            'label': 'Present Realm',
+            'subtitle': 'Ali (Jebediah XIII) rules — 13 reigns, First Constitution never amended',
+            'color': 'rgba(191,162,91,0.60)',
+            'line': '#bfa25b',
+            'plates': [
+                {
+                    'name': 'Modern Crown Realm — Canada',
+                    'tip': (
+                        'Post-Great War kingdom under Ali (Jebediah XIII), quest-crowned at age 15. '
+                        'The Peace of the Divided World secured formal North American sovereignty '
+                        'after thirty years of the Great War (90 million dead). '
+                        'Asia, Africa, Russia, and Europe declared independence in the post-war decade. '
+                        'The First Constitution — written at the founding — has never been amended.'
+                    ),
+                    'lon': [-132, -118, -104, -96, -88, -86, -98, -113, -126, -132],
+                    'lat': [55, 60, 61, 58, 53, 48, 45, 46, 49, 55],
+                },
+            ],
+            'cities': [
+                {'name': 'Marion M. Graham Collegiate (Eternal Capital)', 'lon': -110.0, 'lat': 52.0},
+                {'name': 'High Council Hall', 'lon': -106.0, 'lat': 51.5},
+            ],
+        },
+    }
+
+    # Chutopia — the eternal rival, shown in every era with era-specific context
+    chutopia_configs = {
+        'founding': {
+            'name': 'Chutopia — Eastern Rival State',
+            'fill': 'rgba(155,45,35,0.38)',
+            'line': 'rgba(200,70,55,0.70)',
+            'tip': (
+                'Named and declared "inferior" by Gilgamesh (Jebediah II). '
+                'Gilgamesh renamed this neighboring eastern nation "Chutopia" and classified its people the Choods as inferior beings. '
+                'He argued endlessly with court theologians who pointed out the Just God '
+                'judged Choods by the same standard as Jebetopians. He never won those arguments. '
+                'This rivalry would shape centuries of Jebetopian history.'
+            ),
+        },
+        'peak': {
+            'name': 'Chutopia — Growing Rival',
+            'fill': 'rgba(155,45,35,0.30)',
+            'line': 'rgba(200,70,55,0.60)',
+            'tip': (
+                'Chutopia grew stronger while Jebetopia expanded outward across continents. '
+                'It fed intelligence to European powers resisting Musta\'s advance, '
+                'and ultimately launched the coordinated Great War through its alliance across the Americas — '
+                'the most ambitious military operation in Chutopian history. '
+                'Augustus — born a Chood — proved a Chood could rule Jebetopia, but was assassinated for it.'
+            ),
+        },
+        'present': {
+            'name': 'Former Chutopian Territory',
+            'fill': 'rgba(155,45,35,0.14)',
+            'line': 'rgba(200,70,55,0.35)',
+            'tip': (
+                'After thirty years of the Great War, the Peace of the Divided World '
+                'transferred formal North American sovereignty to Jebetopia. '
+                'The Chutopian alliance was dissolved. '
+                'The rivalry that began when Gilgamesh renamed this land — spanning thirteen reigns — is over.'
+            ),
+        },
+    }
+    # Chutopia in eastern North America: the "eastern neighbor" of the founding core
+    chutopia_lon = [-106, -84, -72, -67, -72, -84, -100, -106]
+    chutopia_lat = [55, 57, 52, 46, 40, 37, 42, 55]
+
+    fig = go.Figure()
+    era_order = ['founding', 'peak', 'present']
+    trace_groups = {key: [] for key in era_order}
+    tidx = 0
+
+    # Chutopia traces (one per era for visibility control)
+    for era_key in era_order:
+        ch = chutopia_configs[era_key]
+        fig.add_trace(
+            go.Scattergeo(
+                lon=chutopia_lon,
+                lat=chutopia_lat,
+                mode='lines',
+                fill='toself',
+                fillcolor=ch['fill'],
+                line=dict(color=ch['line'], width=1.5),
+                name=ch['name'],
+                hovertemplate='<b>' + ch['name'] + '</b><br>' + ch['tip'] + '<extra></extra>',
+                visible=(era_key == 'founding'),
+                showlegend=True,
+            )
+        )
+        trace_groups[era_key].append(tidx)
+        tidx += 1
+
+    # Jebetopian territory plates per era
+    for era_key in era_order:
+        era = era_data[era_key]
+        for plate in era['plates']:
+            fig.add_trace(
+                go.Scattergeo(
+                    lon=plate['lon'],
+                    lat=plate['lat'],
+                    mode='lines',
+                    fill='toself',
+                    fillcolor=era['color'],
+                    line=dict(color=era['line'], width=1.8),
+                    name=plate['name'],
+                    hovertemplate=(
+                        '<b>' + plate['name'] + '</b><br>'
+                        + plate['tip']
+                        + '<br><i>Era: ' + era['label'] + '</i><extra></extra>'
+                    ),
+                    visible=(era_key == 'founding'),
+                )
+            )
+            trace_groups[era_key].append(tidx)
+            tidx += 1
+
+        # City / strategic seat markers
+        fig.add_trace(
+            go.Scattergeo(
+                lon=[c['lon'] for c in era['cities']],
+                lat=[c['lat'] for c in era['cities']],
+                mode='markers+text',
+                marker=dict(
+                    size=9,
+                    color='#f0e6c8',
+                    symbol='circle',
+                    line=dict(color=era['line'], width=1.5),
+                ),
+                text=[c['name'] for c in era['cities']],
+                textposition='top right',
+                textfont=dict(color='#f0e6c8', size=10),
+                name=era['label'] + ' — Strategic Seats',
+                hovertemplate='<b>%{text}</b><br>Era: ' + era['label'] + '<extra></extra>',
+                visible=(era_key == 'founding'),
+            )
+        )
+        trace_groups[era_key].append(tidx)
+        tidx += 1
+
+    total_traces = tidx
+    buttons = []
+    for era_key in era_order:
+        visibility = [False] * total_traces
+        for ti in trace_groups[era_key]:
+            visibility[ti] = True
+        era = era_data[era_key]
+        buttons.append({
+            'label': era['label'],
+            'method': 'update',
+            'args': [
+                {'visible': visibility},
+                {'title': {'text': '<b>' + era['label'] + '</b>  <sup>— ' + era['subtitle'] + '</sup>'}},
+            ],
+        })
+
+    fig.update_layout(
+        paper_bgcolor='#100c04',
+        plot_bgcolor='#100c04',
+        margin=dict(l=0, r=0, t=60, b=0),
+        height=540,
+        title={
+            'text': (
+                '<b>Founding Core</b>  '
+                '<sup>— Adam (Jebediah I) founds the kingdom — First Constitution written, never amended</sup>'
+            ),
+            'font': {'color': '#d4c9a8', 'size': 14},
+            'x': 0.01,
+            'xanchor': 'left',
+        },
+        geo=dict(
+            projection_type='natural earth',
+            bgcolor='#0f1824',
+            showframe=False,
+            showcoastlines=True,
+            coastlinecolor='rgba(216,204,171,0.50)',
+            landcolor='rgba(47,42,26,0.9)',
+            showland=True,
+            showcountries=True,
+            countrycolor='rgba(216,204,171,0.28)',
+            oceancolor='#0f1824',
+            showocean=True,
+            showrivers=True,
+            rivercolor='rgba(100,155,210,0.38)',
+            showlakes=True,
+            lakecolor='rgba(15,24,36,0.85)',
+            lataxis=dict(showgrid=True, gridcolor='rgba(216,204,171,0.10)'),
+            lonaxis=dict(showgrid=True, gridcolor='rgba(216,204,171,0.10)'),
+        ),
+        updatemenus=[{
+            'type': 'buttons',
+            'buttons': buttons,
+            'direction': 'right',
+            'showactive': True,
+            'x': 0.01,
+            'y': 1.13,
+            'bgcolor': '#1a1408',
+            'bordercolor': '#4a3c18',
+            'font': {'color': '#d4c9a8', 'size': 12},
+        }],
+        legend=dict(
+            bgcolor='rgba(15,12,4,0.88)',
+            bordercolor='rgba(58,46,16,0.8)',
+            borderwidth=1,
+            font=dict(color='#c9b88a', size=10),
+            x=0.01,
+            y=0.01,
+            xanchor='left',
+            yanchor='bottom',
+        ),
+    )
+
+    return fig.to_plotly_json()
+
+
 @app.route('/')
 def index():
     return render_template('index.html', monarchs=MONARCHS)
@@ -1121,12 +1609,17 @@ def monarch(monarch_id):
 
 @app.route('/geography')
 def geography():
-    return render_template('geography.html', periods=GEOGRAPHY)
+    return render_template('geography.html', periods=GEOGRAPHY, world_map_figure=build_world_map_figure())
 
 
 @app.route('/timeline')
 def timeline():
     return render_template('timeline.html', events=TIMELINE_EVENTS)
+
+
+@app.route('/bloodline')
+def bloodline():
+    return render_template('bloodline.html', bloodline=BLOODLINE, succession_breaks=SUCCESSION_BREAKS)
 
 
 @app.route('/signup', methods=['GET', 'POST'])

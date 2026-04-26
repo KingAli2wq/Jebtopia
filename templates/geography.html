@@ -2,6 +2,72 @@
 {% block title %}Geography of Jebetopia{% endblock %}
 
 {% block content %}
+<style>
+/* Chutopia territory on the SVG atlas */
+.atlas-chutopia-area {
+    fill: rgba(155,45,35,0.32);
+    stroke: rgba(210,75,58,0.72);
+    stroke-width: 1.6;
+    transition: opacity 0.25s ease;
+}
+.atlas-chutopia-label {
+    fill: rgba(218,100,85,0.95);
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+}
+.atlas-continent-label {
+    fill: rgba(216,204,171,0.18);
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    pointer-events: none;
+    user-select: none;
+}
+.legend-chutopia {
+    box-shadow: inset 0 0 0 1px rgba(200,70,55,0.65);
+    background: rgba(155,45,35,0.14) !important;
+    color: rgba(218,120,105,0.95) !important;
+}
+/* Expanded era detail cards */
+.era-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem 1.2rem;
+    margin-top: 0.5rem;
+}
+@media (max-width: 600px) { .era-detail-grid { grid-template-columns: 1fr; } }
+.era-detail-item strong {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 0.15rem;
+}
+.era-detail-item span, .era-detail-item ul {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.55;
+}
+.era-detail-item ul {
+    padding-left: 1rem;
+    margin: 0;
+}
+.era-detail-item ul li { margin-bottom: 0.1rem; }
+.era-rival-note {
+    margin-top: 0.55rem;
+    padding: 0.4rem 0.65rem;
+    border-left: 2px solid rgba(200,70,55,0.55);
+    background: rgba(155,45,35,0.08);
+    font-size: 0.82rem;
+    color: rgba(210,120,100,0.9);
+    border-radius: 0 3px 3px 0;
+}
+</style>
 <section class="page-header">
     <h2 class="page-title">The Geography of Jebetopia</h2>
     <p class="page-subtitle">How the Realm Expanded, Fractured, and Endures Today</p>
@@ -15,44 +81,647 @@
 <div class="divider"><span>&#9830;</span></div>
 
 <section class="section">
+    <h2 class="section-title">Chronicle Atlas of Jebetopian Territory</h2>
+    <p class="section-intro">
+        Two maps are provided. The <strong>World Reference Map</strong> below uses real-world geography —
+        hover over any territory for historical context. <strong>Gold regions</strong> are Jebetopian-controlled;
+        <strong>red regions</strong> are Chutopia, the eternal rival state. Use the era buttons to step through
+        history. Below it, the <strong>Chronicle Atlas</strong> offers a stylized lore view with campaign routes,
+        terrain, and the provincial map of the modern realm.
+    </p>
+
+    <div class="world-map-shell" style="margin-bottom: 1rem;">
+        <div id="worldReferenceMap" class="world-map-canvas" aria-label="Chronicle world map of Jebetopian territorial eras"></div>
+    </div>
+
+    <div class="atlas-controls" aria-label="Atlas era controls">
+        <button class="atlas-filter active" type="button" data-era="founding">Founding Core</button>
+        <button class="atlas-filter" type="button" data-era="peak">Imperial Peak</button>
+        <button class="atlas-filter" type="button" data-era="present">Present Realm</button>
+        <button class="atlas-autoplay" type="button" id="atlasAutoplay" aria-pressed="false">Start Auto-Play</button>
+    </div>
+
+    <p class="atlas-count" id="atlasState">Viewing: Founding Core</p>
+
+    <div class="atlas-utility-controls">
+        <button class="atlas-tool" type="button" id="atlasResetView">Reset Atlas View</button>
+        <button class="atlas-tool" type="button" id="atlasExport">Export Atlas PNG</button>
+    </div>
+
+    <div class="atlas-shell" role="img" aria-label="Map of Jebetopian territorial change by era">
+        <svg id="atlasSvg" class="atlas-map map-pan-target" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <pattern id="atlasGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" class="atlas-grid-line" />
+                </pattern>
+                <filter id="atlasNoise" x="0" y="0" width="100%" height="100%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+                </filter>
+            </defs>
+            <rect x="0" y="0" width="1000" height="560" class="atlas-sea" />
+            <rect x="0" y="0" width="1000" height="560" class="atlas-parchment" />
+            <rect x="0" y="0" width="1000" height="560" class="atlas-grid" />
+            <rect x="0" y="0" width="1000" height="560" class="atlas-noise" filter="url(#atlasNoise)" />
+
+            <!-- Continent reference labels (background, for orientation) -->
+            <text x="136" y="280" class="atlas-continent-label" transform="rotate(-8,136,280)">N. AMERICA</text>
+            <text x="346" y="155" class="atlas-continent-label" style="font-size:14px">EUROPE</text>
+            <text x="350" y="340" class="atlas-continent-label" style="font-size:14px;letter-spacing:0.12em">AFRICA</text>
+            <text x="680" y="200" class="atlas-continent-label" style="letter-spacing:0.18em">ASIA</text>
+
+            <path d="M58,118 L942,118" class="atlas-latline" />
+            <path d="M58,188 L942,188" class="atlas-latline" />
+            <path d="M58,258 L942,258" class="atlas-latline" />
+            <path d="M58,328 L942,328" class="atlas-latline" />
+            <path d="M58,398 L942,398" class="atlas-latline" />
+
+            <text x="20" y="122" class="atlas-latlabel">70N</text>
+            <text x="20" y="192" class="atlas-latlabel">50N</text>
+            <text x="20" y="262" class="atlas-latlabel">30N</text>
+            <text x="20" y="332" class="atlas-latlabel">10N</text>
+            <text x="20" y="402" class="atlas-latlabel">10S</text>
+
+            <path d="M106,78 C162,66 214,70 266,88" class="atlas-relief" />
+            <path d="M520,122 C606,110 688,126 772,164" class="atlas-relief" />
+            <path d="M352,242 C374,268 384,302 382,342" class="atlas-relief" />
+            <path d="M610,196 C666,186 720,198 776,228" class="atlas-relief" />
+
+            <path d="M62,86 L104,62 L158,58 L208,70 L254,92 L282,121 L306,150 L304,190 L282,216 L246,224 L232,248 L218,284 L188,320 L166,332 L136,332 L114,310 L98,276 L82,242 L72,200 L56,162 Z" class="atlas-land" />
+            <path d="M304,118 L334,102 L372,100 L408,112 L430,132 L438,156 L426,176 L396,190 L360,190 L332,180 L314,158 Z" class="atlas-land" />
+            <path d="M338,198 L370,186 L404,198 L432,230 L448,276 L444,326 L422,372 L396,404 L368,416 L344,398 L330,368 L326,326 L330,280 L334,242 Z" class="atlas-land" />
+            <path d="M500,88 L562,78 L634,84 L704,100 L768,120 L820,154 L866,184 L898,222 L904,252 L886,272 L846,282 L806,268 L760,254 L704,246 L650,230 L604,212 L566,186 L536,156 L516,122 Z" class="atlas-land" />
+            <path d="M840,292 L866,286 L894,296 L914,316 L920,344 L906,364 L878,370 L852,360 L834,340 L830,316 Z" class="atlas-land" />
+
+            <!-- Chutopia: eastern neighbor of the founding core, always visible -->
+            <path d="M240,116 L264,104 L292,108 L304,128 L298,154 L274,164 L250,154 L238,132 Z" class="atlas-chutopia-area map-tip" data-title="Chutopia — The Eternal Rival" data-tip="Named and declared inferior by Gilgamesh (Jebediah II). A Chood named Augustus later became Jebediah VI — the Just God judges all equally." tabindex="0" role="button" aria-label="Chutopia territory" />
+            <text x="251" y="132" class="atlas-chutopia-label" style="font-size:11px">CHUTOPIA</text>
+
+            <path d="M120,106 L154,94 L194,102 L224,118 L238,142 L228,166 L198,178 L162,174 L130,158 L114,132 Z" class="atlas-region atlas-founding atlas-peak" />
+            <path d="M126,112 L156,102 L188,108 L212,122 L220,142 L208,160 L182,170 L154,166 L132,154 L122,136 Z" class="atlas-region atlas-present" />
+
+            <path d="M320,120 L344,112 L374,112 L398,124 L408,142 L398,160 L374,170 L348,168 L326,156 L316,138 Z" class="atlas-region atlas-peak" />
+            <path d="M352,206 L380,202 L404,214 L420,242 L430,282 L428,320 L414,350 L394,372 L374,378 L358,364 L350,338 L346,306 L348,270 Z" class="atlas-region atlas-peak" />
+            <path d="M520,106 L580,100 L654,108 L724,124 L784,144 L832,170 L866,196 L882,220 L874,240 L842,248 L792,240 L734,228 L672,214 L618,194 L574,170 L542,142 Z" class="atlas-region atlas-peak" />
+            <path d="M632,188 L656,184 L678,194 L690,210 L688,228 L670,238 L648,238 L632,226 L626,208 Z" class="atlas-region atlas-peak" />
+            <path d="M806,170 L830,168 L852,176 L866,190 L866,208 L848,220 L824,220 L806,210 L798,192 Z" class="atlas-region atlas-peak" />
+            <path d="M584,116 L608,112 L628,120 L640,132 L638,148 L622,158 L600,158 L584,150 L576,136 Z" class="atlas-region atlas-peak" />
+
+            <path d="M112,140 C132,150 150,162 172,178" class="atlas-riverline" />
+            <path d="M330,128 C346,138 360,152 374,170" class="atlas-riverline atlas-era atlas-era-peak" />
+            <path d="M560,130 C610,150 664,182 710,224" class="atlas-riverline atlas-era atlas-era-peak" />
+            <path d="M356,244 C382,276 390,318 386,356" class="atlas-riverline atlas-era atlas-era-peak" />
+
+            <path d="M92,154 L120,144 L150,146 L176,156" class="atlas-mountain" />
+            <path d="M544,118 L582,116 L624,124 L664,138" class="atlas-mountain atlas-era atlas-era-peak" />
+            <path d="M360,230 L382,246 L394,274 L396,308" class="atlas-mountain atlas-era atlas-era-peak" />
+
+            <circle cx="150" cy="136" r="8" class="atlas-capital" />
+
+            <path d="M 150 136 C 255 112, 355 120, 430 145" class="atlas-route atlas-era atlas-era-peak" />
+            <path d="M 430 145 C 540 155, 630 170, 760 180" class="atlas-route atlas-era atlas-era-peak" />
+            <path d="M 430 145 C 470 205, 490 255, 505 315" class="atlas-route atlas-era atlas-era-peak" />
+            <path d="M 150 136 C 170 138, 180 142, 192 150" class="atlas-route atlas-era atlas-era-founding" />
+            <path d="M 145 138 C 165 143, 175 148, 190 156" class="atlas-route atlas-era atlas-era-present" />
+
+            <circle cx="150" cy="136" r="5" class="atlas-city atlas-era atlas-era-founding atlas-era-peak atlas-era-present" />
+            <circle cx="430" cy="145" r="4" class="atlas-city atlas-era atlas-era-peak" />
+            <circle cx="505" cy="315" r="4" class="atlas-city atlas-era atlas-era-peak" />
+            <circle cx="760" cy="180" r="4" class="atlas-city atlas-era atlas-era-peak" />
+            <circle cx="192" cy="150" r="4" class="atlas-city atlas-era atlas-era-present" />
+
+            <path d="M120,106 L154,94 L194,102 L224,118 L238,142 L228,166 L198,178 L162,174 L130,158 L114,132 Z" class="atlas-hotspot map-tip" data-jump="geo-period-1" data-title="Founding Corelands (Western Canada)" data-tip="Adam (Jebediah I) unified several clans and conquered Marion M. Graham Collegiate as the eternal capital. The First Constitution — never amended across 13 reigns — was written here. Click to read the founding era." tabindex="0" role="button" aria-label="Jump to Founding Era geography" />
+            <path d="M320,120 L344,112 L374,112 L398,124 L408,142 L398,160 L374,170 L348,168 L326,156 L316,138 Z" class="atlas-hotspot map-tip" data-jump="geo-period-5" data-title="European Front (Napoleon, Jebediah X)" data-tip="Napoleon conquered all of Europe in a five-year war. The British Isles fell. Every European nation fell. Over 5 million soldiers died. Later surrendered in the Peace of the Divided World. Click to read the Napoleonic era." tabindex="0" role="button" aria-label="Jump to Napoleonic Peak geography" />
+            <path d="M352,206 L380,202 L404,214 L420,242 L430,282 L428,320 L414,350 L394,372 L374,378 L358,364 L350,338 L346,306 L348,270 Z" class="atlas-hotspot map-tip" data-jump="geo-period-2" data-title="African Theater (Nefertiti, Jebediah IV)" data-tip="Nefertiti conquered Africa, crowned at age 17. She personally fought alongside her armies. Two-continent sovereignty — no monarch matched this for centuries. She died in battle in her mid-twenties with no heir. Click to read her era." tabindex="0" role="button" aria-label="Jump to Age of Conquest geography" />
+            <path d="M520,106 L580,100 L654,108 L724,124 L784,144 L832,170 L866,196 L882,220 L874,240 L842,248 L792,240 L734,228 L672,214 L618,194 L574,170 L542,142 Z" class="atlas-hotspot map-tip" data-jump="geo-period-2" data-title="Asian Theater (Shulgi, Jebediah III)" data-tip="Shulgi of Uru conquered all of Asia over two decades. He was the first quest-crowned king. The Shulgian military reforms endured for centuries. Note: The Middle East was later seized by Chutopia. Click to read his era." tabindex="0" role="button" aria-label="Jump to Asian expansion geography" />
+            <path d="M126,112 L156,102 L188,108 L212,122 L220,142 L208,160 L182,170 L154,166 L132,154 L122,136 Z" class="atlas-hotspot map-tip" data-jump="geo-period-7" data-title="Present Crown Realm (Ali, Jebediah XIII)" data-tip="Post-Great War kingdom centered on Canada. The First Constitution is intact. The High Council still meets. 13 reigns and still governed by founding principles. Click to read the present era." tabindex="0" role="button" aria-label="Jump to Present Kingdom geography" />
+
+            <text x="130" y="120" class="atlas-label atlas-era atlas-era-founding atlas-era-peak atlas-era-present">Marion M. Graham Collegiate</text>
+            <text x="112" y="192" class="atlas-label atlas-era atlas-era-founding">Founding Corelands</text>
+            <text x="710" y="146" class="atlas-label atlas-era atlas-era-peak">Asian Theater</text>
+            <text x="430" y="116" class="atlas-label atlas-era atlas-era-peak">European Front</text>
+            <text x="463" y="472" class="atlas-label atlas-era atlas-era-peak">African Theater</text>
+            <text x="114" y="206" class="atlas-label atlas-era atlas-era-present">Modern Crown Realm</text>
+            <text x="300" y="34" class="atlas-coord">N</text>
+            <text x="954" y="34" class="atlas-coord">E</text>
+            <text x="32" y="538" class="atlas-coord">W</text>
+            <text x="492" y="550" class="atlas-coord">S</text>
+
+            <line x1="84" y1="522" x2="244" y2="522" class="atlas-scale" />
+            <line x1="84" y1="516" x2="84" y2="528" class="atlas-scale-tick" />
+            <line x1="164" y1="516" x2="164" y2="528" class="atlas-scale-tick" />
+            <line x1="244" y1="516" x2="244" y2="528" class="atlas-scale-tick" />
+            <text x="78" y="542" class="atlas-scale-label">0</text>
+            <text x="152" y="542" class="atlas-scale-label">1,500 km</text>
+            <text x="228" y="542" class="atlas-scale-label">3,000 km</text>
+        </svg>
+    </div>
+
+    <div id="mapTooltip" class="map-tooltip" hidden></div>
+
+    <div class="atlas-legend">
+        <span class="legend-chip legend-territory">&#9670; Jebetopian Territory (gold)</span>
+        <span class="legend-chip legend-chutopia">&#9670; Chutopia — Rival State (red)</span>
+        <span class="legend-chip legend-route">Campaign / Administrative Route</span>
+        <span class="legend-chip legend-city">&#9679; Capital / Strategic Seat</span>
+    </div>
+
+    <div class="atlas-details">
+        <article class="atlas-detail atlas-era atlas-era-founding" id="atlasDetailFounding">
+            <h3>Founding Core</h3>
+            <div class="era-detail-grid">
+                <div class="era-detail-item">
+                    <strong>Monarchs</strong>
+                    <span>Jebediah I — Adam, The Founder<br>Jebediah II — Gilgamesh, The Nationalist</span>
+                </div>
+                <div class="era-detail-item">
+                    <strong>Territory</strong>
+                    <span>Northern clan territories of Canada. Marion M. Graham Collegiate declared eternal capital.</span>
+                </div>
+                <div class="era-detail-item">
+                    <strong>Founding Acts</strong>
+                    <ul>
+                        <li>First Constitution written — never amended in 13 reigns</li>
+                        <li>High Council established</li>
+                        <li>Faith of the Just God declared national religion</li>
+                        <li>Quest of the Feather tradition created</li>
+                    </ul>
+                </div>
+                <div class="era-detail-item">
+                    <strong>Borders &amp; Context</strong>
+                    <span>Compact northern realm. Chutopia — the eastern neighbor — named and declared inferior by Gilgamesh. The rivalry that would shape centuries begins here.</span>
+                </div>
+            </div>
+            <div class="era-rival-note">&#9670; Chutopia (red) sits to the east of the founding core — named by Gilgamesh (Jebediah II), who declared its people inferior. He never won his arguments with the court theologians about this.</div>
+        </article>
+        <article class="atlas-detail atlas-era atlas-era-peak hidden-era-layer" id="atlasDetailPeak">
+            <h3>Imperial Peak</h3>
+            <div class="era-detail-grid">
+                <div class="era-detail-item">
+                    <strong>Key Monarchs</strong>
+                    <ul>
+                        <li>Shulgi III — conquered Asia</li>
+                        <li>Nefertiti IV — conquered Africa (died in battle, age ~25)</li>
+                        <li>Augustus VI — conquered Russia (first Chood king)</li>
+                        <li>Napoleon X — conquered all Europe in five years</li>
+                    </ul>
+                </div>
+                <div class="era-detail-item">
+                    <strong>Territory at Peak</strong>
+                    <span>All of Europe, Asia, Africa (minus Middle East), Russia, and North America — the largest empire in history.</span>
+                </div>
+                <div class="era-detail-item">
+                    <strong>Major Events</strong>
+                    <ul>
+                        <li>Middle East seized by Chutopia (2nd Interregnum)</li>
+                        <li>1,000-year Third Interregnum — High Council governs</li>
+                        <li>Augustus crowned: first Chood to rule Jebetopia</li>
+                        <li>Napoleon's European War — 5 million soldiers die</li>
+                    </ul>
+                </div>
+                <div class="era-detail-item">
+                    <strong>Industrial Foundation</strong>
+                    <span>Jebediah XI (Napoleon's son) invented the steam engine under royal patronage, making Jebetopia the world's first industrialized state. Wealth from industry exceeded even Napoleon's conquests.</span>
+                </div>
+            </div>
+            <div class="era-rival-note">&#9670; Chutopia (red) grew stronger while the empire expanded elsewhere. It fed intelligence to European powers resisting Jebetopia, and ultimately launched the Great War through its alliance across the Americas.</div>
+        </article>
+        <article class="atlas-detail atlas-era atlas-era-present hidden-era-layer" id="atlasDetailPresent">
+            <h3>Present Realm</h3>
+            <div class="era-detail-grid">
+                <div class="era-detail-item">
+                    <strong>Current Monarch</strong>
+                    <span>Ali — Jebediah XIII, The Living King<br>Quest-crowned age 15. Youngest since Napoleon. No queen. Reign ongoing.</span>
+                </div>
+                <div class="era-detail-item">
+                    <strong>Territory</strong>
+                    <span>Northern Canada and surrounding lands. Marion M. Graham Collegiate still the eternal capital after 13 reigns.</span>
+                </div>
+                <div class="era-detail-item">
+                    <strong>How It Shrank</strong>
+                    <ul>
+                        <li>Great War (Churchill XII) — 30 years, 90 million dead</li>
+                        <li>Peace of the Divided World — Europe surrendered</li>
+                        <li>Asia, Africa, Russia declared independence post-war</li>
+                        <li>Empire of centuries to northern kingdom in one generation</li>
+                    </ul>
+                </div>
+                <div class="era-detail-item">
+                    <strong>What Endures</strong>
+                    <ul>
+                        <li>First Constitution — never amended, 13 reigns</li>
+                        <li>High Council — same hall since founding</li>
+                        <li>Faith of the Just God — still practiced</li>
+                        <li>The eternal capital — Marion M. Graham Collegiate</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="era-rival-note">&#9670; Chutopia (faded red) — the rivalry that started with Gilgamesh naming the eastern neighbor is over. The Peace of the Divided World transferred North American sovereignty to Jebetopia. The Chutopian alliance is dissolved.</div>
+        </article>
+    </div>
+
+    <p class="atlas-note">
+        Below is the narrative plate view of the same eras, useful for labeled lore routes and local context.
+    </p>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
+    <h2 class="section-title">Present Realm Administrative Map</h2>
+    <p class="section-intro">
+        The modern kingdom is divided into six administrative provinces governed under the High Council.
+        The <strong>Capital Province</strong> (west, containing Marion M. Graham Collegiate) is the political heart.
+        <strong>North Crownlands</strong> and <strong>Eastern Shield</strong> form the defensive interior.
+        <strong>Pacific Reach</strong> manages the western coast and fleet. <strong>River Marches</strong>
+        feeds the kingdom, and <strong>Southern Dominion</strong> is the industrial engine.
+        Hover over any province for population and details. All borders are administrative only —
+        the First Constitution guarantees free movement across every line.
+    </p>
+
+    <div class="atlas-utility-controls">
+        <button class="atlas-tool" type="button" id="provinceResetView">Reset Province View</button>
+        <button class="atlas-tool" type="button" id="provinceExport">Export Province PNG</button>
+    </div>
+
+    <div class="province-map-shell" role="img" aria-label="Present Jebetopian provinces and internal borders">
+        <svg id="provinceSvg" class="province-map map-pan-target" viewBox="0 0 980 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <filter id="provinceNoise" x="0" y="0" width="100%" height="100%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" stitchTiles="stitch" />
+                </filter>
+            </defs>
+            <rect x="0" y="0" width="980" height="520" class="province-parchment" />
+            <rect x="0" y="0" width="980" height="520" class="province-noise" filter="url(#provinceNoise)" />
+
+            <path d="M80,96 L900,96" class="province-latline" />
+            <path d="M80,170 L900,170" class="province-latline" />
+            <path d="M80,244 L900,244" class="province-latline" />
+            <path d="M80,318 L900,318" class="province-latline" />
+            <path d="M80,392 L900,392" class="province-latline" />
+            <path d="M86,118 L124,92 L178,80 L238,70 L304,72 L372,86 L446,84 L522,72 L604,74 L682,94 L748,120 L802,160 L846,212 L874,270 L874,324 L848,374 L804,414 L742,442 L666,456 L578,468 L492,470 L406,458 L330,436 L262,402 L208,360 L164,314 L124,262 L94,204 Z" class="province-outline" />
+
+            <path d="M220,110 C275,180 315,225 350,290 C395,360 430,390 510,430" class="province-river" />
+            <path d="M535,90 C575,155 620,210 710,280" class="province-river" />
+            <path d="M266,126 C312,140 350,162 392,190" class="province-contour" />
+            <path d="M456,118 C496,132 536,160 584,196" class="province-contour" />
+            <path d="M338,280 C392,304 448,332 512,362" class="province-contour" />
+
+            <path d="M468,240 C486,230 512,232 526,250 C532,270 516,286 494,292 C474,286 464,264 468,240 Z" class="province-lake" />
+            <path d="M612,306 C626,296 650,296 664,312 C670,332 656,346 634,350 C616,344 606,326 612,306 Z" class="province-lake" />
+
+            <circle cx="298" cy="148" r="22" class="province-forest" />
+            <circle cx="334" cy="170" r="18" class="province-forest" />
+            <circle cx="546" cy="152" r="20" class="province-forest" />
+            <circle cx="702" cy="206" r="18" class="province-forest" />
+            <circle cx="248" cy="334" r="22" class="province-forest" />
+
+            <path d="M140,214 L208,142 L286,140 L326,192 L296,260 L206,270 L152,250 Z" class="province-area map-tip" data-title="Capital Province" data-tip="Seat of the crown and central archives. Estimated population: 2.4M." />
+            <path d="M286,136 L394,128 L446,184 L430,238 L338,266 L296,260 L326,192 Z" class="province-area map-tip" data-title="North Crownlands" data-tip="Cold highland districts and military academies. Estimated population: 1.6M." />
+            <path d="M394,124 L546,112 L586,176 L574,236 L444,238 L430,238 L446,184 Z" class="province-area map-tip" data-title="Eastern Shield" data-tip="Industrial and defense corridor. Estimated population: 1.9M." />
+            <path d="M546,112 L702,130 L770,184 L772,252 L650,276 L574,236 L586,176 Z" class="province-area map-tip" data-title="Pacific Reach" data-tip="Maritime trade and western fleet administration. Estimated population: 1.3M." />
+            <path d="M196,270 L296,260 L338,266 L354,398 L258,390 L194,344 L170,304 Z" class="province-area map-tip" data-title="River Marches" data-tip="Agricultural basin linked by canalized rivers. Estimated population: 1.1M." />
+            <path d="M338,266 L444,238 L574,236 L650,276 L742,282 L712,430 L500,456 L354,402 Z" class="province-area map-tip" data-title="Southern Dominion" data-tip="Logistics and manufacturing engine of the modern realm. Estimated population: 2.7M." />
+
+            <path d="M165,220 L332,190 L485,165 L650,182" class="province-road" />
+            <path d="M245,322 L430,345 L625,330" class="province-road" />
+
+            <circle cx="258" cy="182" r="6" class="province-city" />
+            <circle cx="455" cy="166" r="5" class="province-city" />
+            <circle cx="642" cy="197" r="5" class="province-city" />
+            <circle cx="315" cy="335" r="5" class="province-city" />
+            <circle cx="542" cy="345" r="5" class="province-city" />
+
+            <text x="165" y="205" class="province-label">Capital Province</text>
+            <text x="285" y="175" class="province-label">North Crownlands</text>
+            <text x="430" y="165" class="province-label">Eastern Shield</text>
+            <text x="615" y="200" class="province-label">Pacific Reach</text>
+            <text x="185" y="330" class="province-label">River Marches</text>
+            <text x="475" y="340" class="province-label">Southern Dominion</text>
+            <text x="268" y="168" class="province-city-label">Marion M. Graham Collegiate</text>
+            <text x="458" y="154" class="province-city-label">High Council Seat</text>
+            <text x="646" y="184" class="province-city-label">Western Port District</text>
+
+            <line x1="92" y1="482" x2="252" y2="482" class="province-scale" />
+            <line x1="92" y1="476" x2="92" y2="488" class="province-scale-tick" />
+            <line x1="172" y1="476" x2="172" y2="488" class="province-scale-tick" />
+            <line x1="252" y1="476" x2="252" y2="488" class="province-scale-tick" />
+            <text x="86" y="502" class="province-scale-label">0</text>
+            <text x="159" y="502" class="province-scale-label">250 km</text>
+            <text x="236" y="502" class="province-scale-label">500 km</text>
+        </svg>
+    </div>
+
+    <div class="atlas-legend province-legend">
+        <span class="legend-chip legend-province">Province Border</span>
+        <span class="legend-chip legend-river">Major River</span>
+        <span class="legend-chip legend-road">Royal Road</span>
+        <span class="legend-chip legend-city">Strategic City</span>
+    </div>
+
+    <p class="atlas-note">Provincial borders are administrative and do not alter constitutional rights of free movement.</p>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<script>
+(function () {
+    const controls = Array.from(document.querySelectorAll('.atlas-filter'));
+    const regions = Array.from(document.querySelectorAll('.atlas-region'));
+    const hotspots = Array.from(document.querySelectorAll('.atlas-hotspot'));
+    const eraLayers = Array.from(document.querySelectorAll('.atlas-era'));
+    const autoplayButton = document.getElementById('atlasAutoplay');
+    const stateLabel = document.getElementById('atlasState');
+    const atlasSvg = document.getElementById('atlasSvg');
+    const provinceSvg = document.getElementById('provinceSvg');
+    const atlasResetView = document.getElementById('atlasResetView');
+    const provinceResetView = document.getElementById('provinceResetView');
+    const atlasExport = document.getElementById('atlasExport');
+    const provinceExport = document.getElementById('provinceExport');
+    const tooltip = document.getElementById('mapTooltip');
+    const tipTargets = Array.from(document.querySelectorAll('.map-tip'));
+    const eraOrder = ['founding', 'peak', 'present'];
+    const eraText = {
+        founding: 'Founding Core',
+        peak: 'Imperial Peak',
+        present: 'Present Realm'
+    };
+    let autoplayHandle = null;
+    let currentIndex = 0;
+
+    function setActiveButton(era) {
+        controls.forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.era === era);
+        });
+    }
+
+    function renderEra(era) {
+        regions.forEach((region) => {
+            const isVisible = region.classList.contains('atlas-' + era);
+            region.classList.toggle('hidden-era', !isVisible);
+        });
+
+        eraLayers.forEach((layer) => {
+            const visible = layer.classList.contains('atlas-era-' + era);
+            layer.classList.toggle('hidden-era-layer', !visible);
+        });
+
+        stateLabel.textContent = 'Viewing: ' + eraText[era];
+        currentIndex = eraOrder.indexOf(era);
+    }
+
+    function getSvgPoint(svg, clientX, clientY) {
+        const point = svg.createSVGPoint();
+        point.x = clientX;
+        point.y = clientY;
+        return point.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function enableZoomPan(svg, resetButton) {
+        const original = {
+            x: svg.viewBox.baseVal.x,
+            y: svg.viewBox.baseVal.y,
+            width: svg.viewBox.baseVal.width,
+            height: svg.viewBox.baseVal.height,
+        };
+
+        const vb = { ...original };
+        let isPanning = false;
+        let panStart = null;
+
+        function apply() {
+            svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.width} ${vb.height}`);
+        }
+
+        function reset() {
+            vb.x = original.x;
+            vb.y = original.y;
+            vb.width = original.width;
+            vb.height = original.height;
+            apply();
+        }
+
+        svg.addEventListener('wheel', (event) => {
+            event.preventDefault();
+            const zoomFactor = event.deltaY > 0 ? 1.08 : 0.92;
+            const point = getSvgPoint(svg, event.clientX, event.clientY);
+
+            const nextWidth = vb.width * zoomFactor;
+            const nextHeight = vb.height * zoomFactor;
+
+            vb.x = point.x - ((point.x - vb.x) * (nextWidth / vb.width));
+            vb.y = point.y - ((point.y - vb.y) * (nextHeight / vb.height));
+            vb.width = Math.max(original.width * 0.45, Math.min(original.width * 1.4, nextWidth));
+            vb.height = Math.max(original.height * 0.45, Math.min(original.height * 1.4, nextHeight));
+            apply();
+        }, { passive: false });
+
+        svg.addEventListener('pointerdown', (event) => {
+            isPanning = true;
+            panStart = getSvgPoint(svg, event.clientX, event.clientY);
+            svg.setPointerCapture(event.pointerId);
+        });
+
+        svg.addEventListener('pointermove', (event) => {
+            if (!isPanning) {
+                return;
+            }
+            const current = getSvgPoint(svg, event.clientX, event.clientY);
+            vb.x -= current.x - panStart.x;
+            vb.y -= current.y - panStart.y;
+            panStart = current;
+            apply();
+        });
+
+        svg.addEventListener('pointerup', (event) => {
+            isPanning = false;
+            svg.releasePointerCapture(event.pointerId);
+        });
+
+        svg.addEventListener('pointerleave', () => {
+            isPanning = false;
+        });
+
+        resetButton.addEventListener('click', reset);
+        return reset;
+    }
+
+    function showTooltip(target, event) {
+        const title = target.dataset.title;
+        const body = target.dataset.tip;
+        if (!title || !body) {
+            return;
+        }
+        tooltip.innerHTML = `<strong>${title}</strong><span>${body}</span>`;
+        tooltip.hidden = false;
+        positionTooltip(event.clientX, event.clientY);
+    }
+
+    function positionTooltip(clientX, clientY) {
+        tooltip.style.left = `${clientX + 14}px`;
+        tooltip.style.top = `${clientY + 14}px`;
+    }
+
+    function hideTooltip() {
+        tooltip.hidden = true;
+    }
+
+    function hookTooltips() {
+        tipTargets.forEach((target) => {
+            target.addEventListener('mouseenter', (event) => showTooltip(target, event));
+            target.addEventListener('mousemove', (event) => positionTooltip(event.clientX, event.clientY));
+            target.addEventListener('mouseleave', hideTooltip);
+            target.addEventListener('focus', () => {
+                const box = target.getBoundingClientRect();
+                showTooltip(target, { clientX: box.left + (box.width / 2), clientY: box.top });
+            });
+            target.addEventListener('blur', hideTooltip);
+        });
+    }
+
+    function exportSvgToPng(svg, fileName) {
+        const serializer = new XMLSerializer();
+        const source = serializer.serializeToString(svg);
+        const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+
+        img.onload = function () {
+            const canvas = document.createElement('canvas');
+            canvas.width = svg.viewBox.baseVal.width * 2;
+            canvas.height = svg.viewBox.baseVal.height * 2;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#100c04';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = fileName;
+            link.click();
+            URL.revokeObjectURL(url);
+        };
+
+        img.src = url;
+    }
+
+    function stopAutoplay() {
+        if (autoplayHandle) {
+            window.clearInterval(autoplayHandle);
+            autoplayHandle = null;
+        }
+        autoplayButton.setAttribute('aria-pressed', 'false');
+        autoplayButton.textContent = 'Start Auto-Play';
+    }
+
+    function startAutoplay() {
+        stopAutoplay();
+        autoplayButton.setAttribute('aria-pressed', 'true');
+        autoplayButton.textContent = 'Pause Auto-Play';
+        autoplayHandle = window.setInterval(() => {
+            const nextIndex = (currentIndex + 1) % eraOrder.length;
+            const nextEra = eraOrder[nextIndex];
+            setActiveButton(nextEra);
+            renderEra(nextEra);
+        }, 2800);
+    }
+
+    controls.forEach((control) => {
+        control.addEventListener('click', () => {
+            stopAutoplay();
+            setActiveButton(control.dataset.era);
+            renderEra(control.dataset.era);
+        });
+    });
+
+    autoplayButton.addEventListener('click', () => {
+        if (autoplayHandle) {
+            stopAutoplay();
+            return;
+        }
+        startAutoplay();
+    });
+
+    hotspots.forEach((spot) => {
+        function jumpToPeriod() {
+            const targetId = spot.dataset.jump;
+            const target = document.getElementById(targetId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                target.classList.add('geo-period-focus');
+                window.setTimeout(() => target.classList.remove('geo-period-focus'), 1400);
+            }
+        }
+
+        spot.addEventListener('click', jumpToPeriod);
+        spot.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                jumpToPeriod();
+            }
+        });
+    });
+
+    enableZoomPan(atlasSvg, atlasResetView);
+    enableZoomPan(provinceSvg, provinceResetView);
+    hookTooltips();
+
+    atlasExport.addEventListener('click', () => exportSvgToPng(atlasSvg, 'jebetopia-chronicle-atlas.png'));
+    provinceExport.addEventListener('click', () => exportSvgToPng(provinceSvg, 'jebetopia-present-realm-map.png'));
+
+    const worldMapFigure = {{ world_map_figure|tojson }};
+    Plotly.newPlot(
+        'worldReferenceMap',
+        worldMapFigure.data,
+        worldMapFigure.layout,
+        {
+            responsive: true,
+            displaylogo: false,
+            modeBarButtonsToRemove: ['lasso2d', 'select2d', 'toImage'],
+        }
+    );
+
+    renderEra('founding');
+})();
+</script>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
     <h2 class="section-title">Key Geographic Features</h2>
     <div class="geo-features">
         <div class="geo-feature">
-            <h3>&#9652; The Coldstone Mountains</h3>
-            <p>The northern boundary of the original kingdom. Impassable for most of Jebetopia's history, they
-            served as a natural barrier against the Orak Clans. Churchill's northern campaigns took place in
-            the foothills below these peaks. The Wall of Churchill runs along their southern face.</p>
+            <h3>&#9830; Marion M. Graham Collegiate</h3>
+            <p>The eternal capital of Jebetopia, conquered by Adam during the founding campaigns and never
+            replaced. It remains the political heart of the kingdom through every expansion, contraction,
+            and interregnum recorded in the royal archives.</p>
         </div>
         <div class="geo-feature">
-            <h3>&#9660; The Amber Flats</h3>
-            <p>The southern plains beyond the original valley. Initially arid and sparsely populated, they
-            were transformed by Abustein's Great Southern Canal into fertile agricultural land. Today the
-            Amber Flats feed much of Jebetopia's population.</p>
+            <h3>&#9658; The Founding Corelands</h3>
+            <p>The original northern territories unified under Jebediah I. These lands formed the constitutional
+            and administrative core of the realm and became the continuity anchor whenever the wider empire
+            expanded or fractured.</p>
         </div>
         <div class="geo-feature">
-            <h3>&#9658; The Jebe River</h3>
-            <p>The kingdom's lifeblood, running north to south through the heart of Jebetopia. Jebeton
-            sits at its widest crossing. The River Road follows its course. The Great Southern Canal
-            branches from its southern reaches to irrigate the Amber Flats.</p>
+            <h3>&#9668; The Asian Theater</h3>
+            <p>Incorporated under Shulgi's campaigns, Asia became the first major continental extension of
+            Jebetopian sovereignty and supplied the strategic depth that transformed the kingdom into an empire.</p>
         </div>
         <div class="geo-feature">
-            <h3>&#9668; The Southern Harbor</h3>
-            <p>Opened by Augustus of Olympus, the Southern Harbor gave Jebetopia its first maritime access.
-            It connected the kingdom to distant trade networks and remains the busiest port in the realm,
-            handling goods from a dozen foreign nations.</p>
+            <h3>&#9652; The African Theater</h3>
+            <p>Conquered under Nefertiti, the African territories marked the height of early multi-continental
+            rule and, together with Asia, defined the first true imperial phase of Jebetopia.</p>
         </div>
         <div class="geo-feature">
-            <h3>&#9830; Jebeton</h3>
-            <p>The capital city, founded by Adam in Year 1 at the midpoint of the Jebe River Valley. It has
-            grown from a fortified settlement to a metropolis of 250,000 people. It houses the Royal Palace,
-            the Grand Library, the Royal Institute of Medicine, the High Council, and the People's Council.</p>
+            <h3>&#9830; The European Front</h3>
+            <p>Partially opened by Musta and fully absorbed by Napoleon in the European War, this front defined
+            the empire's maximum territorial extent before the Great War settlement reversed most gains.</p>
         </div>
         <div class="geo-feature">
-            <h3>&#9830; The Six Provinces</h3>
-            <p>Established by Maria's administrative reforms, the six formal provinces replaced the old tribal
-            district system. Each province has its own governor appointed by the crown: the Valley Province,
-            the Northern Province, the Eastern Reaches, the Southern Province, the Coastal Province, and
-            the River Province.</p>
+            <h3>&#9830; The Modern Crown Realm</h3>
+            <p>After the Great War and imperial fragmentation, the surviving sovereign realm centered on Canada
+            became the enduring modern kingdom ruled today by Ali, Jebediah the Thirteenth.</p>
         </div>
     </div>
 </section>
@@ -63,7 +732,7 @@
     <h2 class="section-title">Territorial History by Period</h2>
 
     {% for period in periods %}
-    <div class="geo-period">
+    <div class="geo-period" id="geo-period-{{ loop.index }}">
         <div class="geo-period-header">
             <h3 class="geo-period-name">{{ period.period }}</h3>
             <div class="geo-period-stats">

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Royal Bloodline and Succession — Jebetopia{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2 class="page-title">The Royal Bloodline and Succession of Jebetopia</h2>
+    <p class="page-subtitle">How the Crown Passed Across Thirteen Reigns and Seven Interregnums</p>
+    <p class="page-intro">
+        This record traces succession continuity from Adam to the living reign of Ali. It distinguishes
+        hereditary transfer, Quest-crowned accessions, and crisis transitions, while documenting each break
+        in the royal line that triggered an interregnum.
+    </p>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
+    <h2 class="section-title">Line of Succession by Monarch</h2>
+    <div class="bloodline-list">
+        {% for entry in bloodline %}
+        <article class="bloodline-card">
+            <div class="bloodline-header">
+                <p class="bloodline-order">{{ entry.order }}</p>
+                <div>
+                    <p class="bloodline-number">{{ entry.number }}</p>
+                    <h3 class="bloodline-name">{{ entry.name }} &mdash; {{ entry.title }}</h3>
+                </div>
+            </div>
+            <div class="bloodline-meta">
+                <span class="meta-tag">{{ entry.succession_type }}</span>
+                <span class="meta-tag">Predecessor: {{ entry.predecessor }}</span>
+            </div>
+            <p class="bloodline-heir"><strong>Heir Status:</strong> {{ entry.heir_status }}</p>
+            <p class="bloodline-note">{{ entry.line_note }}</p>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section">
+    <h2 class="section-title">Interregnum Triggers and Resolutions</h2>
+    <div class="growth-table-wrapper">
+        <table class="growth-table">
+            <thead>
+                <tr>
+                    <th>Interregnum</th>
+                    <th>After Monarch</th>
+                    <th>Succession Break</th>
+                    <th>How the Crown Returned</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in succession_breaks %}
+                <tr>
+                    <td>{{ b.interregnum }}</td>
+                    <td>{{ b.after }}</td>
+                    <td>{{ b.cause }}</td>
+                    <td>{{ b.resolution }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="divider"><span>&#9830;</span></div>
+
+<section class="section" style="text-align:center; padding: 1.5rem 0;">
+    <p class="chronicle-end-note">
+        <em>The bloodline is recorded in full. Its future remains unwritten.</em>
+    </p>
+    <a href="{{ url_for('history') }}" class="btn btn-outline">Return to Royal Chronicles &rarr;</a>
+</section>
+{% endblock %}

@@ -3,7 +3,8 @@
     "allow": [
       "Bash(python -c \"import flask; print\\('Flask', flask.__version__, 'is installed'\\)\")",
       "Bash(python3 -c \"import flask; print\\('Flask', flask.__version__\\)\")",
-      "Bash(py -c \"import flask; print\\('Flask', flask.__version__\\)\")"
+      "Bash(py -c \"import flask; print\\('Flask', flask.__version__\\)\")",
+      "Bash(python -c \"import Jebetopia; print\\('OK'\\)\")"
     ]
   }
 }

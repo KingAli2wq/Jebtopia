@@ -798,6 +798,500 @@ a:hover { color: var(--gold-light); text-decoration: underline; }
     opacity: 0.5;
 }
 
+/* ---- Chronicle Atlas ---- */
+.atlas-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+}
+
+.atlas-filter {
+    background: #141004;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.42rem 0.95rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.atlas-filter:hover,
+.atlas-filter.active {
+    border-color: var(--gold-dim);
+    color: var(--gold);
+    background: rgba(201,168,76,0.09);
+}
+
+.atlas-autoplay {
+    background: #141004;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 0.42rem 0.95rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.atlas-autoplay:hover,
+.atlas-autoplay[aria-pressed='true'] {
+    border-color: var(--gold-dim);
+    color: var(--gold);
+    background: rgba(201,168,76,0.12);
+}
+
+.atlas-count {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 0.9rem;
+}
+
+.atlas-utility-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.85rem;
+}
+
+.atlas-tool {
+    background: #141004;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0.35rem 0.8rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.atlas-tool:hover {
+    color: var(--gold);
+    border-color: var(--gold-dim);
+    background: rgba(201,168,76,0.1);
+}
+
+.atlas-shell {
+    background:
+        radial-gradient(circle at 18% 22%, rgba(201,168,76,0.10), transparent 30%),
+        radial-gradient(circle at 82% 78%, rgba(201,168,76,0.07), transparent 35%),
+        #100c04;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.9rem;
+}
+
+.atlas-map {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 3px;
+}
+
+.map-pan-target {
+    cursor: grab;
+    touch-action: none;
+}
+
+.map-pan-target:active {
+    cursor: grabbing;
+}
+
+.atlas-sea {
+    fill: #0f1824;
+}
+
+.atlas-parchment {
+    fill: #141005;
+    opacity: 0.22;
+}
+
+.atlas-noise {
+    opacity: 0.07;
+    mix-blend-mode: soft-light;
+}
+
+.atlas-grid {
+    fill: url(#atlasGrid);
+    opacity: 0.2;
+}
+
+.atlas-grid-line {
+    stroke: rgba(240,230,200,0.22);
+    stroke-width: 1;
+}
+
+.atlas-latline {
+    stroke: rgba(216,204,171,0.12);
+    stroke-width: 1;
+    stroke-dasharray: 4 6;
+}
+
+.atlas-latlabel {
+    fill: rgba(216,204,171,0.68);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+}
+
+.atlas-land {
+    fill: #2f2a1a;
+    stroke: #4a4024;
+    stroke-width: 1.6;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.25));
+}
+
+.atlas-region {
+    fill: rgba(201,168,76,0.50);
+    stroke: #c9a84c;
+    stroke-width: 2;
+    transition: opacity 0.25s ease;
+}
+
+.atlas-region.hidden-era {
+    opacity: 0;
+}
+
+.atlas-hotspot {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 2;
+    cursor: pointer;
+}
+
+.atlas-hotspot:focus,
+.atlas-hotspot:hover {
+    stroke: rgba(240,230,200,0.7);
+}
+
+.atlas-capital {
+    fill: #f0e6c8;
+    stroke: #c9a84c;
+    stroke-width: 2;
+}
+
+.atlas-city {
+    fill: #e9ddb6;
+    stroke: #6b5820;
+    stroke-width: 1.4;
+}
+
+.atlas-riverline {
+    fill: none;
+    stroke: rgba(130,188,255,0.62);
+    stroke-width: 2.1;
+    stroke-linecap: round;
+}
+
+.atlas-mountain {
+    fill: none;
+    stroke: rgba(188,170,118,0.6);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-dasharray: 5 4;
+}
+
+.atlas-relief {
+    fill: none;
+    stroke: rgba(168,150,102,0.42);
+    stroke-width: 10;
+    stroke-linecap: round;
+    filter: blur(0.35px);
+}
+
+.atlas-route {
+    fill: none;
+    stroke: rgba(240,230,200,0.72);
+    stroke-width: 2.2;
+    stroke-dasharray: 9 6;
+}
+
+.atlas-label {
+    fill: #d8ccab;
+    font-size: 16px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.03em;
+}
+
+.atlas-coord {
+    fill: rgba(216,204,171,0.8);
+    font-size: 15px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.12em;
+}
+
+.atlas-scale,
+.atlas-scale-tick {
+    stroke: rgba(240,230,200,0.82);
+    stroke-width: 2;
+}
+
+.atlas-scale-label {
+    fill: rgba(216,204,171,0.85);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+}
+
+.hidden-era-layer {
+    display: none;
+}
+
+.atlas-legend {
+    margin-top: 0.8rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+}
+
+.legend-chip {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    background: rgba(201,168,76,0.08);
+}
+
+.legend-territory {
+    box-shadow: inset 0 0 0 1px rgba(201,168,76,0.55);
+}
+
+.legend-route {
+    border-style: dashed;
+}
+
+.legend-city {
+    box-shadow: inset 0 0 0 1px rgba(240,230,200,0.6);
+}
+
+.atlas-details {
+    margin-top: 0.8rem;
+}
+
+.atlas-detail {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(58,46,16,0.5);
+    border-left: 3px solid var(--gold-dim);
+    border-radius: 0 3px 3px 0;
+    padding: 0.8rem 1rem;
+}
+
+.atlas-detail h3 {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+}
+
+.atlas-detail p {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+}
+
+.atlas-note {
+    margin-top: 0.8rem;
+    color: var(--text-dim);
+    font-style: italic;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.map-tooltip {
+    position: fixed;
+    z-index: 9999;
+    max-width: 260px;
+    background: rgba(10,8,0,0.96);
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    padding: 0.45rem 0.6rem;
+    pointer-events: none;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.35);
+}
+
+.map-tooltip strong {
+    display: block;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.74rem;
+    margin-bottom: 0.15rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.map-tooltip span {
+    display: block;
+    color: var(--text-dim);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.province-map-shell {
+    background:
+        radial-gradient(circle at 78% 12%, rgba(201,168,76,0.08), transparent 30%),
+        #100c04;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.9rem;
+}
+
+.province-map {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 3px;
+    background: #0f1824;
+}
+
+.province-parchment {
+    fill: #141005;
+    opacity: 0.26;
+}
+
+.province-noise {
+    opacity: 0.08;
+    mix-blend-mode: soft-light;
+}
+
+.province-latline {
+    stroke: rgba(216,204,171,0.10);
+    stroke-width: 1;
+    stroke-dasharray: 4 6;
+}
+
+.province-outline {
+    fill: rgba(39,33,21,0.9);
+    stroke: #c9a84c;
+    stroke-width: 3;
+}
+
+.province-area {
+    fill: rgba(201,168,76,0.26);
+    stroke: #d6b566;
+    stroke-width: 2;
+    transition: fill 0.2s ease;
+}
+
+.province-area:hover {
+    fill: rgba(201,168,76,0.40);
+}
+
+.province-river {
+    fill: none;
+    stroke: rgba(136,194,255,0.72);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.province-contour {
+    fill: none;
+    stroke: rgba(214,181,102,0.45);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 4;
+}
+
+.province-lake {
+    fill: rgba(96,166,230,0.68);
+    stroke: rgba(174,216,255,0.75);
+    stroke-width: 1.5;
+}
+
+.province-forest {
+    fill: rgba(82,138,86,0.45);
+    stroke: rgba(133,186,136,0.55);
+    stroke-width: 1.2;
+}
+
+.province-scale,
+.province-scale-tick {
+    stroke: rgba(240,230,200,0.82);
+    stroke-width: 2;
+}
+
+.province-scale-label {
+    fill: rgba(216,204,171,0.85);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+}
+
+.province-road {
+    fill: none;
+    stroke: rgba(255,234,170,0.8);
+    stroke-width: 2.4;
+    stroke-dasharray: 7 5;
+}
+
+.province-city {
+    fill: #f0e6c8;
+    stroke: #6b5820;
+    stroke-width: 2;
+}
+
+.province-label {
+    fill: #f0e6c8;
+    font-size: 15px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.02em;
+}
+
+.province-city-label {
+    fill: #d6c795;
+    font-size: 12px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.02em;
+}
+
+.province-legend {
+    margin-top: 0.65rem;
+}
+
+.world-map-shell {
+    background:
+        radial-gradient(circle at 18% 18%, rgba(201,168,76,0.08), transparent 35%),
+        #100c04;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.9rem;
+}
+
+.world-map-canvas {
+    width: 100%;
+    min-height: 460px;
+}
+
+.legend-province {
+    box-shadow: inset 0 0 0 1px rgba(214,181,102,0.55);
+}
+
+.legend-river {
+    box-shadow: inset 0 0 0 1px rgba(136,194,255,0.55);
+}
+
+.legend-road {
+    border-style: dashed;
+}
+
+.geo-period-focus {
+    box-shadow: 0 0 0 2px rgba(201,168,76,0.45);
+    border-color: var(--gold);
+}
+
 /* ---- Growth Table ---- */
 .growth-table-wrapper {
     overflow-x: auto;
@@ -981,6 +1475,77 @@ a:hover { color: var(--gold-light); text-decoration: underline; }
     padding: 0.12rem 0.45rem;
     font-size: 0.74rem;
     letter-spacing: 0.02em;
+}
+
+/* ---- Bloodline Page ---- */
+.bloodline-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+.bloodline-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold-dim);
+    border-radius: 0 3px 3px 0;
+    padding: 1.25rem 1.25rem 1.1rem;
+}
+
+.bloodline-header {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.6rem;
+}
+
+.bloodline-order {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+.bloodline-number {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.bloodline-name {
+    font-family: 'Cinzel', serif;
+    color: var(--gold-light);
+    font-size: 0.95rem;
+}
+
+.bloodline-meta {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.7rem;
+}
+
+.bloodline-heir {
+    font-size: 0.92rem;
+    color: var(--text);
+    margin-bottom: 0.55rem;
+}
+
+.bloodline-heir strong {
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.bloodline-note {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.7;
 }
 
 /* ---- Foundation Blocks ---- */
